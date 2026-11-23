@@ -1,0 +1,56 @@
+# Hardened static server for the built web app (app/dist), meant to sit behind
+# a public tunnel such as Tailscale Funnel. Static files only: no bridge, no API.
+#
+#   cd app && npm run build
+#   docker run -d --name qivla-web --restart unless-stopped -p 127.0.0.1:4173:80 \
+#     -v "$PWD/dist:/srv:ro" -v "$PWD/../deploy/app.Caddyfile:/etc/caddy/Caddyfile:ro" \
+#     caddy:2.8.4-alpine
+#   tailscale funnel --bg --https=8443 http://127.0.0.1:4173
+#
+# The robot bridge (src/bridge) must NOT be published this way: it accepts motion
+# commands and has no authentication. Reach it over the tailnet only.
+{
+	admin off
+	auto_https off
+}
+
+:80 {
+	root * /srv
+
+	# Read-only site: anything other than GET/HEAD is refused.
+	@write not method GET HEAD
+	respond @write "Method not allowed" 405
+
+	# Allowlist of what the build actually contains; everything else is 404
+	# (no SPA fallback, no directory listings, no dotfiles).
+	@allowed path / /index.html /assets/* /envs/* /maps/* /models/* /real/* /results/*
+	handle @allowed {
+		file_server
+	}
+	handle {
+		respond "Not found" 404
+	}
+
+	encode gzip
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		Strict-Transport-Security "max-age=31536000"
+		Cross-Origin-Opener-Policy same-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+		# Scripts only from this origin (no inline JS, no eval). connect-src allows a
+		# user-configured robot bridge over TLS (wss/https); plain ws/http from an
+		# https page is blocked by the browser anyway (mixed content).
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https: wss:; worker-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'"
+		Cache-Control "no-cache"
+	}
+	# Hashed bundle files never change; let browsers keep them.
+	header /assets/* Cache-Control "public, max-age=31536000, immutable"
+
+	log {
+		output stdout
+		format console
+	}
+}

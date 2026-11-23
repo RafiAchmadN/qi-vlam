@@ -52,7 +52,8 @@ robot, not yet on physical hardware.
 ```bash
 cd app
 npm ci
-npm run dev          # http://localhost:5173 (works in any phone browser on the same Wi-Fi)
+npm run dev          # http://localhost:5173 (this PC only)
+npm run dev:lan      # also reachable from a phone on the same Wi-Fi (exposes the dev server to the LAN)
 npm test             # unit tests: kinematics/policy parity with Python, grounding, shield, vision, envs, recorder
 node test/shield_eval.mjs   # regenerates results/app_shield_eval.json
 ```
