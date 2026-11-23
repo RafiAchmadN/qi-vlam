@@ -87,6 +87,19 @@ export async function renderResearch(root, url = "./results/summary.json") {
     root.append(card(`Lengan: pick-and-place di fisika MuJoCo (${R.pickplace.config.seeds} seed)`, legend(sets.map((s) => SETS[s])), groupedBars(groups, sets.map((s) => SETS[s]), { height: 210 }),
       note(`Dataset: ${R.pickplace.dataset.episodes} episode, ${R.pickplace.dataset.frames.toLocaleString()} frame. ${R.pickplace.scope}`)));
   }
+  const V = R.vision;
+  if (V?.summary) {
+    const vs = V.summary, sets = ["train_envs", "heldout_env", "hard_dynamics"], P = V.privileged || {};
+    const VN = { state_mlp: "tanpa kamera", cnn_mlp: "CNN polos", act_tf: "ACT", cnn_film: "CNN + FiLM", healing_ctrl: "kontrol healing",
+      cnn_ttns: "FiLM + TTNS", cnn_ttns_noheal: "TTNS tanpa heal", cnn_int8: "FiLM + INT8" };
+    const groups = [
+      ...(P.dense_dr ? [{ label: "fitur koordinat", sub: "istimewa", values: sets.map((s) => P.dense_dr[s].success_mean) }] : []),
+      ...Object.keys(vs).map((m) => ({ label: VN[m] || m, sub: `${(vs[m].params / 1000).toFixed(0)}k param`,
+        values: sets.map((s) => vs[m][s].success_mean), err: sets.map((s) => vs[m][s].success_std) }))];
+    root.append(card(`Lengan dari KAMERA, closed-loop di MuJoCo (${V.config.seeds} seed)`, legend(sets.map((s) => SETS[s])),
+      groupedBars(groups, sets.map((s) => SETS[s]), { height: 210 }),
+      note(`Policy hanya melihat gambar 64×64 + sendi + instruksi, dijalankan lewat controller yang sama dengan robot fisik. Dataset: ${V.dataset.episodes} episode, ${V.dataset.frames.toLocaleString()} frame. ${V.scope}`)));
+  }
   for (const key of ["real", "real_koch"]) {
     const rb = R[key];
     if (!rb) continue;

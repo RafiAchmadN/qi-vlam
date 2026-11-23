@@ -52,7 +52,22 @@ concise, no filler.
   The app's kinematic sim emulates this (`FINGER_ON_CUBE` in main.js) — without it
   the MuJoCo-trained pick-place policy goes out of distribution and stalls.
 - Pick-place policy (`src/sim/train_pickplace.py`, features `src/sim/features.py`
-  == `app/src/vla/pickplace.js::ppFeatures`, parity-tested): PICKPLACE_CLAUDE
+  == `app/src/vla/pickplace.js::ppFeatures`, parity-tested; results/sim_pickplace.json,
+  3 seeds, success train/factory/hard-dynamics): dense+DR 93.9/77.8/80.0 (137k),
+  TTNS χ16 92.8/68.9/70.0 (23k, 5.9x), healing_ctrl 94.4/75.6/75.0, no-DR 87.8/42.2/52.5,
+  TTNS no-heal 0.6/0/0.8. Uses noisy ground-truth object positions, NOT images.
+- Camera closed-loop (`src/sim/vision_policy.py`, results/sim_vision.json, 3 seeds,
+  64x64 top image + joints + task one-hot, same Controller as the real arm, same eval
+  episodes as pick-place): cnn_film 60.6/35.6/52.5, healing_ctrl 53.3/37.8/53.3,
+  TTNS (185k, 2.1x) 53.9/27.8/46.7, INT8 60.6/32.2/55.8, TTNS no-heal ~0;
+  state_mlp/cnn_mlp/act_tf ≤1.1% everywhere. Late task-concat fails closed-loop
+  (arm never approaches the instructed object) despite OK val loss — FiLM on every
+  conv + auxiliary object/goal-xy loss is what works; photometric jitter took the
+  factory env 0% -> ~40%. ~30-40 pt gap to the coordinate policy remains.
+  Pilots (older code, 1 seed): results/sim_vision_pilot*.json. Images live in an
+  `img.npy` memmap (low RAM). Pickle gotcha: running `-m src.sim.vision_policy`
+  pickles classes as `__main__.FiLMPolicy`; the `__main__` block re-imports `main`
+  from the module to avoid that — keep it.
 - Bridge `--driver mujoco` = physics twin; app mirrors its objects (scene msgs) and
   closes the loop on MEASURED joints (anti-windup 0.25 rad). Verified in browser:
   agent pick-place on the twin, 1.5 mm placement error; demos uploaded to
@@ -264,6 +279,7 @@ PYTHONPATH=. python scripts/wallclock_bench.py         # measured wall-clock den
 python -m src.evaluation.safety_baseline_comparison    # heuristic-clipping vs SDP certificate (classical safety baseline)
 python -m src.sim.collect --out data/qivla_sim --episodes 1600          # MuJoCo arm dataset (+ --no-randomize --seed 100000 for the no-DR one)
 python -m src.sim.train_pickplace --seeds 3 --steps 15000 --heal-steps 3000   # arm policy, DR ablation, exports app models
+python -m src.sim.vision_policy collect --episodes 800 && python -m src.sim.vision_policy train --seeds 3 --steps 10000 --heal-steps 2000   # camera closed-loop (~5.4 h)
 python -m src.sim.model_zoo --seeds 3                                   # 11 architectures on the same data, closed-loop (hours)
 python -m src.sim.mobile.train_nav collect && python -m src.sim.mobile.train_nav train --seeds 3   # rover
 python scripts/export_app_results.py                                    # results/*.json -> app Riset tab

@@ -29,7 +29,8 @@ train new policies — see [`docs/SIMULATION.md`](docs/SIMULATION.md).
 | On-device compressed reach policy | 3.19× smaller, 100% reach (TTNS no-heal: 74%) | `results/app_policy.json` |
 | Lyapunov SDP monitor + IK fallback (Simplex) under action noise | reach **8% → 78%**, table collisions **14% → 0%** | 300 paired episodes, `results/app_shield_eval.json` |
 | End-to-end app (vision → language → policy → shield) | 30/30 instructions (ID/EN, pick-place, stacking) | browser e2e |
-| New pick-place policy trained only on simulated data (MuJoCo, friction grasp, DR) | PICKPLACE_ROW | 3 seeds, `results/sim_pickplace.json` |
+| New pick-place policy trained only on simulated data (MuJoCo, friction grasp, DR) | success 93.9% / 77.8% / 80.0% (training places / unseen factory / out-of-range servos); TTNS 23k params (5.9×) 92.8% / 68.9% / 70.0%; without DR 42% on the factory; TTNS without healing 0.6% | 3 seeds, `results/sim_pickplace.json` |
+| Pick-place from the CAMERA only (64×64 image + joints + instruction), closed-loop in MuJoCo | FiLM-conditioned CNN 60.6% / 35.6% / 52.5%; plain CNN, ACT and no-camera ≤1%; TTNS 185k (2.1×) 53.9% / 27.8% / 46.7% vs healing control 53.3% / 37.8% / 53.3%; INT8 unchanged | 3 seeds, `results/sim_vision.json` |
 | App ↔ MuJoCo physics twin (live mode through the bridge) | pick-place 1.5 mm, stacking 6 mm placement error; app demos → dataset → training | browser e2e |
 | Mobile robot: language goal → A* + lidar costmap → learned local controller (dense/TTNS) + lidar barrier shield | dense 36,610 vs TTNS 12,546 params (2.9×): **100% success, 0% collisions** on training maps, held-out hospital, out-of-range dynamics and 3 unknown obstacles (3 seeds) — this navigation benchmark is **saturated**: it shows compression is free here, not which controller is better | 3 seeds, `results/sim_nav.json` |
 | App ↔ MuJoCo rover through the bridge (live) | reached the loading dock in 39 s around 2 unknown obstacles, shield active 1% of steps | browser e2e |
@@ -106,6 +107,7 @@ python -m src.evaluation.libero_benchmark --seeds 3   # dense/INT8/MPS/TTNS/PQC 
 python -m src.robot.train_policy                   # train + compress + certify + export app policy
 python -m src.sim.collect --out data/qivla_sim --episodes 1600   # MuJoCo dataset (LeRobot-style)
 python -m src.sim.train_pickplace --seeds 3        # new pick-place policy: dense/TTNS, DR ablation, held-out tests
+python -m src.sim.vision_policy collect && python -m src.sim.vision_policy train --seeds 3   # camera-only policies, closed-loop (~5 h CPU)
 python -m src.sim.mobile.train_nav collect && python -m src.sim.mobile.train_nav train --seeds 3   # mobile robot
 python -m src.real.download && python -m src.real.train_real --seeds 3   # REAL SO-100/101 data: 11 models, compression
 python -m src.real.export_web --model models/real/cnn_ttns.pt          # -> app "Data robot nyata" mode

@@ -1,5 +1,39 @@
 # Changelog
 
+## Unreleased
+
+### Camera-only pick-and-place, closed-loop in MuJoCo (3 seeds)
+
+Policies see only a 64×64 overhead image, measured joints and the instruction,
+and drive the simulated arm through the same controller as a physical arm.
+Success rate (training places / unseen factory / out-of-range servos):
+
+| Model | Params | Success |
+|---|---|---|
+| policy with object coordinates (reference) | 137k | 93.9 / 77.8 / 80.0% |
+| **CNN + FiLM** (task modulates every conv layer) | 391k | **60.6 / 35.6 / 52.5%** |
+| healing control | 391k | 53.3 / 37.8 / 53.3% |
+| CNN + FiLM + TTNS χ16 + healing | 185k (2.1×) | 53.9 / 27.8 / 46.7% |
+| CNN + FiLM + INT8 | 844 KB | 60.6 / 32.2 / 55.8% |
+| plain CNN, ACT-lite, no camera | 152–522k | ≤ 1.1% |
+| TTNS without healing | 185k | ≤ 0.8% |
+
+How the instruction enters the network decides success closed-loop; appending
+it after the image encoder fails. Simulation only (rendered images).
+`src/sim/vision_policy.py`, `results/sim_vision.json`, report §6.11, app Research tab.
+
+### Security / deployment
+
+- App dev server and `vite preview` are localhost-only by default (`npm run dev:lan`
+  for phone testing on Wi-Fi); Vite 5.4.10 → 5.4.21.
+- `deploy/app.Caddyfile`: read-only static server for `app/dist` behind a public
+  tunnel (path allowlist, GET/HEAD only, CSP and security headers).
+
+### Docs
+
+- README / CLAUDE.md: filled in the MuJoCo pick-place result rows that were left
+  as placeholders in v1.1.0.
+
 ## v1.1.0 — 2026-11-23
 
 Real robot data, physics simulation, mobile robot, ROS 2 and app redesign.

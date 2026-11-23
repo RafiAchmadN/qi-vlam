@@ -401,6 +401,40 @@ robot-learning benchmark (RLBench):
             md += f"| {k} | {v['params']:,} | " + " | ".join(
                 f"{v[t]['success_mean']:.1f}% ({v[t]['collision_mean']:.1f}%)" for t in sets) + " |\n"
         md += f"\nScope: {nav['scope']}\n"
+    sv = load("results/sim_vision.json")
+    if sv and "summary" in sv:
+        sets = ("train_envs", "heldout_env", "hard_dynamics")
+        pr = sv.get("privileged_reference", {})
+        md += ("\n## 6.11 Camera-Based Closed-Loop Pick-and-Place (Vision Policies Driving the Simulated Arm)\n\n"
+               "The real-robot results below are open-loop. Here the same vision policy family (camera + joints + "
+               "task -> 10-step chunk of absolute joint targets) drives the MuJoCo arm through the same `Controller` "
+               "used for a physical arm (temporal ensembling, 10 Hz). The policy sees only a 64x64 overhead image, "
+               "measured joints and a task one-hot (target colour + goal); no object or goal coordinates. Trained on "
+               f"{sv['dataset']['episodes']} expert episodes ({sv['dataset']['frames']:,} frames), "
+               f"{sv['config']['seeds']} seeds, evaluated on the same episodes as §6.8. Success rate (± std over seeds):\n\n"
+               "| Model | Params | Storage (KB) | Training envs (DR) | Held-out env (factory) | Out-of-range dynamics | CPU ms |\n"
+               "|---|---|---|---|---|---|---|\n")
+        if pr.get("expert"):
+            md += "| scripted expert (privileged) | – | – | " + " | ".join(f"{pr['expert'][t]['success_pct']:.0f}%" for t in sets) + " | – |\n"
+        for k in ("dense_dr", "ttns_dr"):
+            if k in pr:
+                md += (f"| feature policy {k} (privileged coordinates) | {pr[k]['params']:,} | – | " +
+                       " | ".join(f"{pr[k][t]['success_mean']:.1f}%" for t in sets) + " | – |\n")
+        for k, v in sv["summary"].items():
+            md += (f"| {k} | {v['params']:,} | {v['storage_kb']:.0f} | " +
+                   " | ".join(f"{v[t]['success_mean']:.1f} ± {v[t]['success_std']:.1f}%" for t in sets) +
+                   f" | {v['latency_ms']['mean']:.2f} |\n")
+        md += ("\nReading: conditioning matters more than architecture. Policies that append the task one-hot after "
+               "the image encoder (`state_mlp`, `cnn_mlp`, `act_tf`) have only moderately higher validation loss "
+               "(0.18-0.27 vs 0.13-0.16) but almost never complete the task closed-loop: in diagnostic rollouts the "
+               "arm never got close to the instructed object. FiLM-conditioning every conv layer on the task (`cnn_film`, plus an "
+               "auxiliary object/goal-position loss and photometric augmentation used only in training) is what "
+               "makes the camera policy work. Compression: compare `cnn_ttns` with `healing_ctrl` (same extra "
+               "training without compression), not with `cnn_film`; INT8 keeps the dense policy's success at about "
+               "half the storage; TTNS without healing fails completely. A gap of roughly 30-40 points to the "
+               "privileged coordinate policy remains, which is the cost of replacing object coordinates with a "
+               "64x64 image.\n")
+        md += f"\nScope: {sv['scope']}\n"
     for fname, title in (("results/real_benchmark.json", "SO-100/SO-101"), ("results/real_benchmark_koch.json", "Koch v1.1")):
         real = load(fname)
         if not real or "summary" not in real:

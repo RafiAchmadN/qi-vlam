@@ -1,0 +1,1190 @@
+{
+  "task": "camera-based closed-loop pick-place (MuJoCo)",
+  "dataset": {
+    "generator": "src/sim/vision_policy.py",
+    "envs": [
+      "lab_table",
+      "kitchen_counter",
+      "warehouse_shelf",
+      "classroom_desk"
+    ],
+    "randomized": true,
+    "dart": 0.1,
+    "attempted": 800,
+    "episodes": 776,
+    "frames": 75969,
+    "fps": 10,
+    "camera": "top",
+    "image": "64x64 RGB",
+    "expert_success_rate": 0.97,
+    "action": "absolute joint targets (clean expert labels), gripper 1=open 0=closed",
+    "task_vector": "one-hot object ['blue', 'cyan', 'green', 'orange', 'red'] + one-hot goal cube ['blue', 'cyan', 'green', 'orange', 'red'] | pad ['purple', 'yellow']",
+    "wall_s": 197.1
+  },
+  "config": {
+    "seeds": 3,
+    "steps": 10000,
+    "heal_steps": 2000,
+    "chi": 16,
+    "chunk_k": 10,
+    "policy_hz": 10,
+    "image": "64x64 RGB 'top' camera",
+    "controller": "src/real/deploy.py Controller (temporal ensembling)",
+    "eval": {
+      "train_envs": 60,
+      "heldout_env": 30,
+      "hard_dynamics": 40,
+      "seed0": 50000
+    }
+  },
+  "summary": {
+    "state_mlp": {
+      "params": 151868,
+      "storage_kb": 593.234375,
+      "val_loss": {
+        "mean": 0.25900574643776175,
+        "std": 0.009923516425810137
+      },
+      "latency_ms": {
+        "mean": 0.8453807179696667,
+        "std": 0.01733407157784299
+      },
+      "train_s": {
+        "mean": 70.56666666666666,
+        "std": 0.38586123009300316
+      },
+      "train_envs": {
+        "success_mean": 0.0,
+        "success_std": 0.0,
+        "per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 60
+      },
+      "heldout_env": {
+        "success_mean": 0.0,
+        "success_std": 0.0,
+        "per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 30
+      },
+      "hard_dynamics": {
+        "success_mean": 0.0,
+        "success_std": 0.0,
+        "per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 40
+      }
+    },
+    "cnn_mlp": {
+      "params": 381884,
+      "storage_kb": 1491.734375,
+      "val_loss": {
+        "mean": 0.18851632477970923,
+        "std": 0.005129581594497245
+      },
+      "latency_ms": {
+        "mean": 3.808233612974984,
+        "std": 0.031034583695981607
+      },
+      "train_s": {
+        "mean": 1171.3333333333333,
+        "std": 8.598578693921258
+      },
+      "train_envs": {
+        "success_mean": 0.5555555555555556,
+        "success_std": 0.7856742013183862,
+        "per_seed": [
+          0.0,
+          1.6666666666666667,
+          0.0
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 60
+      },
+      "heldout_env": {
+        "success_mean": 0.0,
+        "success_std": 0.0,
+        "per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 30
+      },
+      "hard_dynamics": {
+        "success_mean": 0.0,
+        "success_std": 0.0,
+        "per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 40
+      }
+    },
+    "act_tf": {
+      "params": 521660,
+      "storage_kb": 2037.734375,
+      "val_loss": {
+        "mean": 0.18825256099809554,
+        "std": 0.007266906595225652
+      },
+      "latency_ms": {
+        "mean": 5.53441212789665,
+        "std": 0.01498052389018464
+      },
+      "train_s": {
+        "mean": 2477.9666666666667,
+        "std": 53.46440144827412
+      },
+      "train_envs": {
+        "success_mean": 1.1111111111111112,
+        "success_std": 0.7856742013183862,
+        "per_seed": [
+          1.6666666666666667,
+          1.6666666666666667,
+          0.0
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 60
+      },
+      "heldout_env": {
+        "success_mean": 1.1111111111111112,
+        "success_std": 1.5713484026367723,
+        "per_seed": [
+          3.3333333333333335,
+          0.0,
+          0.0
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 30
+      },
+      "hard_dynamics": {
+        "success_mean": 0.8333333333333334,
+        "success_std": 1.178511301977579,
+        "per_seed": [
+          2.5,
+          0.0,
+          0.0
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 40
+      }
+    },
+    "cnn_film": {
+      "params": 390912,
+      "storage_kb": 1527.0,
+      "val_loss": {
+        "mean": 0.14680231407551703,
+        "std": 0.012182599503201087
+      },
+      "latency_ms": {
+        "mean": 4.5853364685548454,
+        "std": 0.21338281100268713
+      },
+      "train_s": {
+        "mean": 1502.6333333333332,
+        "std": 23.25142767420724
+      },
+      "train_envs": {
+        "success_mean": 60.555555555555564,
+        "success_std": 0.7856742013183884,
+        "per_seed": [
+          60.0,
+          60.0,
+          61.66666666666667
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 60
+      },
+      "heldout_env": {
+        "success_mean": 35.55555555555555,
+        "success_std": 5.6655772373253175,
+        "per_seed": [
+          43.333333333333336,
+          33.33333333333333,
+          30.0
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 30
+      },
+      "hard_dynamics": {
+        "success_mean": 52.5,
+        "success_std": 0.0,
+        "per_seed": [
+          52.5,
+          52.5,
+          52.5
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 40
+      }
+    },
+    "healing_ctrl": {
+      "params": 390912,
+      "storage_kb": 1527.0,
+      "val_loss": {
+        "mean": 0.14939509404003568,
+        "std": 0.011806333750403727
+      },
+      "latency_ms": {
+        "mean": 4.583776333546372,
+        "std": 0.032102052247810396
+      },
+      "train_s": {
+        "mean": 299.1666666666667,
+        "std": 13.542115377181252
+      },
+      "train_envs": {
+        "success_mean": 53.333333333333336,
+        "success_std": 2.721655269759086,
+        "per_seed": [
+          50.0,
+          53.333333333333336,
+          56.666666666666664
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 60
+      },
+      "heldout_env": {
+        "success_mean": 37.77777777777778,
+        "success_std": 10.999438818457406,
+        "per_seed": [
+          53.333333333333336,
+          30.0,
+          30.0
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 30
+      },
+      "hard_dynamics": {
+        "success_mean": 53.333333333333336,
+        "success_std": 2.3570226039551616,
+        "per_seed": [
+          55.00000000000001,
+          55.00000000000001,
+          50.0
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 40
+      }
+    },
+    "cnn_ttns": {
+      "params": 184608,
+      "storage_kb": 721.125,
+      "val_loss": {
+        "mean": 0.1449014433404996,
+        "std": 0.01282182448380217
+      },
+      "latency_ms": {
+        "mean": 4.593323259939603,
+        "std": 0.0316690694676517
+      },
+      "train_s": {
+        "mean": 282.43333333333334,
+        "std": 2.714569742866986
+      },
+      "train_envs": {
+        "success_mean": 53.88888888888889,
+        "success_std": 0.7856742013183884,
+        "per_seed": [
+          53.333333333333336,
+          53.333333333333336,
+          55.00000000000001
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 60
+      },
+      "heldout_env": {
+        "success_mean": 27.777777777777775,
+        "success_std": 6.84934889218775,
+        "per_seed": [
+          36.666666666666664,
+          20.0,
+          26.666666666666668
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 30
+      },
+      "hard_dynamics": {
+        "success_mean": 46.666666666666664,
+        "success_std": 2.357022603955158,
+        "per_seed": [
+          50.0,
+          45.0,
+          45.0
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 40
+      }
+    },
+    "cnn_ttns_noheal": {
+      "params": 184608,
+      "storage_kb": 721.125,
+      "val_loss": {
+        "mean": 0.4518224872541104,
+        "std": 0.04592423168343842
+      },
+      "latency_ms": {
+        "mean": 4.544329009407772,
+        "std": 0.048387239834998805
+      },
+      "train_s": {
+        "mean": 0.03333333333333333,
+        "std": 0.047140452079103175
+      },
+      "train_envs": {
+        "success_mean": 0.0,
+        "success_std": 0.0,
+        "per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 60
+      },
+      "heldout_env": {
+        "success_mean": 0.0,
+        "success_std": 0.0,
+        "per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 30
+      },
+      "hard_dynamics": {
+        "success_mean": 0.8333333333333334,
+        "success_std": 1.178511301977579,
+        "per_seed": [
+          0.0,
+          0.0,
+          2.5
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 40
+      }
+    },
+    "cnn_int8": {
+      "params": 390912,
+      "storage_kb": 844.5,
+      "val_loss": {
+        "mean": 0.14685904528241378,
+        "std": 0.012213407187855949
+      },
+      "latency_ms": {
+        "mean": 5.1971686935642545,
+        "std": 0.08185033015477078
+      },
+      "train_s": {
+        "mean": 0.13333333333333333,
+        "std": 0.1885618083164127
+      },
+      "train_envs": {
+        "success_mean": 60.555555555555564,
+        "success_std": 2.0786985482077425,
+        "per_seed": [
+          60.0,
+          58.333333333333336,
+          63.33333333333333
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 60
+      },
+      "heldout_env": {
+        "success_mean": 32.22222222222222,
+        "success_std": 8.314794192830982,
+        "per_seed": [
+          43.333333333333336,
+          30.0,
+          23.333333333333332
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 30
+      },
+      "hard_dynamics": {
+        "success_mean": 55.833333333333336,
+        "success_std": 3.1180478223116173,
+        "per_seed": [
+          60.0,
+          55.00000000000001,
+          52.5
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 40
+      }
+    }
+  },
+  "runs": {
+    "state_mlp": [
+      {
+        "seed": 0,
+        "train_s": 70.4,
+        "params": 151868,
+        "storage_kb": 593.234375,
+        "val_loss": 0.2727429651805428,
+        "latency_ms_bench": 0.20117599982768297,
+        "train_envs": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 60
+        },
+        "heldout_env": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 30
+        },
+        "hard_dynamics": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 40
+        },
+        "latency_ms": 0.8514020583090874
+      },
+      {
+        "seed": 1,
+        "train_s": 71.1,
+        "params": 151868,
+        "storage_kb": 593.234375,
+        "val_loss": 0.2496509988381699,
+        "latency_ms_bench": 0.185674000531435,
+        "train_envs": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 60
+        },
+        "heldout_env": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 30
+        },
+        "hard_dynamics": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 40
+        },
+        "latency_ms": 0.8629494708138876
+      },
+      {
+        "seed": 2,
+        "train_s": 70.2,
+        "params": 151868,
+        "storage_kb": 593.234375,
+        "val_loss": 0.2546232752945725,
+        "latency_ms_bench": 0.2466419991105795,
+        "train_envs": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 60
+        },
+        "heldout_env": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 30
+        },
+        "hard_dynamics": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 40
+        },
+        "latency_ms": 0.821790624786025
+      }
+    ],
+    "cnn_mlp": [
+      {
+        "seed": 0,
+        "train_s": 1162.3,
+        "params": 381884,
+        "storage_kb": 1491.734375,
+        "val_loss": 0.1956667088511608,
+        "latency_ms_bench": 2.4990339996293187,
+        "train_envs": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 60
+        },
+        "heldout_env": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 30
+        },
+        "hard_dynamics": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 40
+        },
+        "latency_ms": 3.7643442247528585
+      },
+      {
+        "seed": 1,
+        "train_s": 1182.9,
+        "params": 381884,
+        "storage_kb": 1491.734375,
+        "val_loss": 0.1860008103954209,
+        "latency_ms_bench": 2.93598199961707,
+        "train_envs": {
+          "success_pct": 1.6666666666666667,
+          "collision_pct": 0.0,
+          "mean_t_success": 9.85,
+          "n": 60
+        },
+        "heldout_env": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 30
+        },
+        "hard_dynamics": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 40
+        },
+        "latency_ms": 3.83008198009094
+      },
+      {
+        "seed": 2,
+        "train_s": 1168.8,
+        "params": 381884,
+        "storage_kb": 1491.734375,
+        "val_loss": 0.18388145509254597,
+        "latency_ms_bench": 3.0767900007776916,
+        "train_envs": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 60
+        },
+        "heldout_env": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 30
+        },
+        "hard_dynamics": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 40
+        },
+        "latency_ms": 3.830274634081154
+      }
+    ],
+    "act_tf": [
+      {
+        "seed": 0,
+        "train_s": 2461.2,
+        "params": 521660,
+        "storage_kb": 2037.734375,
+        "val_loss": 0.19677067556844888,
+        "latency_ms_bench": 3.9497280004434288,
+        "train_envs": {
+          "success_pct": 1.6666666666666667,
+          "collision_pct": 0.0,
+          "mean_t_success": 15.4,
+          "n": 60
+        },
+        "heldout_env": {
+          "success_pct": 3.3333333333333335,
+          "collision_pct": 0.0,
+          "mean_t_success": 10.9,
+          "n": 30
+        },
+        "hard_dynamics": {
+          "success_pct": 2.5,
+          "collision_pct": 0.0,
+          "mean_t_success": 21.1,
+          "n": 40
+        },
+        "latency_ms": 5.548384576392232
+      },
+      {
+        "seed": 1,
+        "train_s": 2550.2,
+        "params": 521660,
+        "storage_kb": 2037.734375,
+        "val_loss": 0.18897277979688445,
+        "latency_ms_bench": 4.540446000173688,
+        "train_envs": {
+          "success_pct": 1.6666666666666667,
+          "collision_pct": 0.0,
+          "mean_t_success": 9.55,
+          "n": 60
+        },
+        "heldout_env": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 30
+        },
+        "hard_dynamics": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 40
+        },
+        "latency_ms": 5.51363452386599
+      },
+      {
+        "seed": 2,
+        "train_s": 2422.5,
+        "params": 521660,
+        "storage_kb": 2037.734375,
+        "val_loss": 0.17901422762895328,
+        "latency_ms_bench": 4.060102000366896,
+        "train_envs": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 60
+        },
+        "heldout_env": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 30
+        },
+        "hard_dynamics": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 40
+        },
+        "latency_ms": 5.5412172834317275
+      }
+    ],
+    "cnn_film": [
+      {
+        "seed": 0,
+        "train_s": 1533.4,
+        "params": 390912,
+        "storage_kb": 1527.0,
+        "val_loss": 0.16232490339409267,
+        "latency_ms_bench": 3.341925998684019,
+        "train_envs": {
+          "success_pct": 60.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 8.35833333333333,
+          "n": 60
+        },
+        "heldout_env": {
+          "success_pct": 43.333333333333336,
+          "collision_pct": 0.0,
+          "mean_t_success": 11.834615384615386,
+          "n": 30
+        },
+        "hard_dynamics": {
+          "success_pct": 52.5,
+          "collision_pct": 0.0,
+          "mean_t_success": 10.942857142857143,
+          "n": 40
+        },
+        "latency_ms": 4.825978820247046
+      },
+      {
+        "seed": 1,
+        "train_s": 1497.3,
+        "params": 390912,
+        "storage_kb": 1527.0,
+        "val_loss": 0.1455148522545271,
+        "latency_ms_bench": 3.1834999984130263,
+        "train_envs": {
+          "success_pct": 60.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 8.468055555555557,
+          "n": 60
+        },
+        "heldout_env": {
+          "success_pct": 33.33333333333333,
+          "collision_pct": 0.0,
+          "mean_t_success": 10.64,
+          "n": 30
+        },
+        "hard_dynamics": {
+          "success_pct": 52.5,
+          "collision_pct": 0.0,
+          "mean_t_success": 12.945238095238096,
+          "n": 40
+        },
+        "latency_ms": 4.622707334283924
+      },
+      {
+        "seed": 2,
+        "train_s": 1477.2,
+        "params": 390912,
+        "storage_kb": 1527.0,
+        "val_loss": 0.13256718657793132,
+        "latency_ms_bench": 3.4119719988666475,
+        "train_envs": {
+          "success_pct": 61.66666666666667,
+          "collision_pct": 0.0,
+          "mean_t_success": 9.039189189189191,
+          "n": 60
+        },
+        "heldout_env": {
+          "success_pct": 30.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 14.549999999999999,
+          "n": 30
+        },
+        "hard_dynamics": {
+          "success_pct": 52.5,
+          "collision_pct": 0.0,
+          "mean_t_success": 10.457142857142859,
+          "n": 40
+        },
+        "latency_ms": 4.307323251133566
+      }
+    ],
+    "healing_ctrl": [
+      {
+        "seed": 0,
+        "train_s": 313.5,
+        "params": 390912,
+        "storage_kb": 1527.0,
+        "val_loss": 0.1642794405926187,
+        "latency_ms_bench": 3.548315998632461,
+        "train_envs": {
+          "success_pct": 50.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 8.32,
+          "n": 60
+        },
+        "heldout_env": {
+          "success_pct": 53.333333333333336,
+          "collision_pct": 0.0,
+          "mean_t_success": 11.984375,
+          "n": 30
+        },
+        "hard_dynamics": {
+          "success_pct": 55.00000000000001,
+          "collision_pct": 0.0,
+          "mean_t_success": 11.281818181818183,
+          "n": 40
+        },
+        "latency_ms": 4.6197961874241
+      },
+      {
+        "seed": 1,
+        "train_s": 281.0,
+        "params": 390912,
+        "storage_kb": 1527.0,
+        "val_loss": 0.1485047484259954,
+        "latency_ms_bench": 3.2038819999434054,
+        "train_envs": {
+          "success_pct": 53.333333333333336,
+          "collision_pct": 0.0,
+          "mean_t_success": 8.3265625,
+          "n": 60
+        },
+        "heldout_env": {
+          "success_pct": 30.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 12.22777777777778,
+          "n": 30
+        },
+        "hard_dynamics": {
+          "success_pct": 55.00000000000001,
+          "collision_pct": 0.0,
+          "mean_t_success": 13.320454545454544,
+          "n": 40
+        },
+        "latency_ms": 4.541834414781668
+      },
+      {
+        "seed": 2,
+        "train_s": 303.0,
+        "params": 390912,
+        "storage_kb": 1527.0,
+        "val_loss": 0.13540109310149293,
+        "latency_ms_bench": 3.1944560003466904,
+        "train_envs": {
+          "success_pct": 56.666666666666664,
+          "collision_pct": 0.0,
+          "mean_t_success": 9.151470588235293,
+          "n": 60
+        },
+        "heldout_env": {
+          "success_pct": 30.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 11.116666666666667,
+          "n": 30
+        },
+        "hard_dynamics": {
+          "success_pct": 50.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 12.355,
+          "n": 40
+        },
+        "latency_ms": 4.589698398433347
+      }
+    ],
+    "cnn_ttns": [
+      {
+        "seed": 0,
+        "train_s": 285.5,
+        "params": 184608,
+        "storage_kb": 721.125,
+        "val_loss": 0.16188024712342738,
+        "latency_ms_bench": 3.478862000629306,
+        "train_envs": {
+          "success_pct": 53.333333333333336,
+          "collision_pct": 0.0,
+          "mean_t_success": 9.709375000000001,
+          "n": 60
+        },
+        "heldout_env": {
+          "success_pct": 36.666666666666664,
+          "collision_pct": 0.0,
+          "mean_t_success": 11.60909090909091,
+          "n": 30
+        },
+        "hard_dynamics": {
+          "success_pct": 50.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 10.907499999999999,
+          "n": 40
+        },
+        "latency_ms": 4.633431994617397
+      },
+      {
+        "seed": 1,
+        "train_s": 278.9,
+        "params": 184608,
+        "storage_kb": 721.125,
+        "val_loss": 0.14192465799798698,
+        "latency_ms_bench": 3.891193999443203,
+        "train_envs": {
+          "success_pct": 53.333333333333336,
+          "collision_pct": 0.0,
+          "mean_t_success": 9.1046875,
+          "n": 60
+        },
+        "heldout_env": {
+          "success_pct": 20.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 9.166666666666666,
+          "n": 30
+        },
+        "hard_dynamics": {
+          "success_pct": 45.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 10.383333333333333,
+          "n": 40
+        },
+        "latency_ms": 4.5560102138178395
+      },
+      {
+        "seed": 2,
+        "train_s": 282.9,
+        "params": 184608,
+        "storage_kb": 721.125,
+        "val_loss": 0.13089942490008447,
+        "latency_ms_bench": 3.6953680007718503,
+        "train_envs": {
+          "success_pct": 55.00000000000001,
+          "collision_pct": 0.0,
+          "mean_t_success": 8.648484848484848,
+          "n": 60
+        },
+        "heldout_env": {
+          "success_pct": 26.666666666666668,
+          "collision_pct": 0.0,
+          "mean_t_success": 10.6375,
+          "n": 30
+        },
+        "hard_dynamics": {
+          "success_pct": 45.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 10.994444444444445,
+          "n": 40
+        },
+        "latency_ms": 4.590527571383574
+      }
+    ],
+    "cnn_ttns_noheal": [
+      {
+        "seed": 0,
+        "train_s": 0.0,
+        "params": 184608,
+        "storage_kb": 721.125,
+        "val_loss": 0.4888227187240403,
+        "latency_ms_bench": 4.08999000210315,
+        "train_envs": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 60
+        },
+        "heldout_env": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 30
+        },
+        "hard_dynamics": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 40
+        },
+        "latency_ms": 4.599165052766553
+      },
+      {
+        "seed": 1,
+        "train_s": 0.0,
+        "params": 184608,
+        "storage_kb": 721.125,
+        "val_loss": 0.3870969484605092,
+        "latency_ms_bench": 3.766240000259131,
+        "train_envs": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 60
+        },
+        "heldout_env": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 30
+        },
+        "hard_dynamics": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 40
+        },
+        "latency_ms": 4.481460406212136
+      },
+      {
+        "seed": 2,
+        "train_s": 0.1,
+        "params": 184608,
+        "storage_kb": 721.125,
+        "val_loss": 0.4795477945777817,
+        "latency_ms_bench": 3.6769860005006194,
+        "train_envs": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 60
+        },
+        "heldout_env": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 30
+        },
+        "hard_dynamics": {
+          "success_pct": 2.5,
+          "collision_pct": 0.0,
+          "mean_t_success": 4.6,
+          "n": 40
+        },
+        "latency_ms": 4.552361569244627
+      }
+    ],
+    "cnn_int8": [
+      {
+        "seed": 0,
+        "train_s": 0.4,
+        "params": 390912,
+        "storage_kb": 844.5,
+        "val_loss": 0.16241927785696622,
+        "latency_ms_bench": 4.637844001408666,
+        "train_envs": {
+          "success_pct": 60.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 8.561111111111112,
+          "n": 60
+        },
+        "heldout_env": {
+          "success_pct": 43.333333333333336,
+          "collision_pct": 0.0,
+          "mean_t_success": 12.919230769230769,
+          "n": 30
+        },
+        "hard_dynamics": {
+          "success_pct": 60.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 11.845833333333331,
+          "n": 40
+        },
+        "latency_ms": 5.267399609448565
+      },
+      {
+        "seed": 1,
+        "train_s": 0.0,
+        "params": 390912,
+        "storage_kb": 844.5,
+        "val_loss": 0.1455720287459449,
+        "latency_ms_bench": 4.020462001208216,
+        "train_envs": {
+          "success_pct": 58.333333333333336,
+          "collision_pct": 0.0,
+          "mean_t_success": 8.964285714285714,
+          "n": 60
+        },
+        "heldout_env": {
+          "success_pct": 30.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 12.761111111111111,
+          "n": 30
+        },
+        "hard_dynamics": {
+          "success_pct": 55.00000000000001,
+          "collision_pct": 0.0,
+          "mean_t_success": 12.743181818181823,
+          "n": 40
+        },
+        "latency_ms": 5.2417396752477075
+      },
+      {
+        "seed": 2,
+        "train_s": 0.0,
+        "params": 390912,
+        "storage_kb": 844.5,
+        "val_loss": 0.13258582924433018,
+        "latency_ms_bench": 4.259796000551432,
+        "train_envs": {
+          "success_pct": 63.33333333333333,
+          "collision_pct": 0.0,
+          "mean_t_success": 9.047368421052633,
+          "n": 60
+        },
+        "heldout_env": {
+          "success_pct": 23.333333333333332,
+          "collision_pct": 0.0,
+          "mean_t_success": 13.271428571428572,
+          "n": 30
+        },
+        "hard_dynamics": {
+          "success_pct": 52.5,
+          "collision_pct": 0.0,
+          "mean_t_success": 11.388095238095238,
+          "n": 40
+        },
+        "latency_ms": 5.082366795996491
+      }
+    ]
+  },
+  "privileged_reference": {
+    "expert": {
+      "train_envs": {
+        "success_pct": 100.0,
+        "n": 60
+      },
+      "heldout_env": {
+        "success_pct": 76.66666666666667,
+        "n": 30
+      },
+      "hard_dynamics": {
+        "success_pct": 90.0,
+        "n": 40
+      }
+    },
+    "dense_dr": {
+      "train_envs": {
+        "success_mean": 93.8888888888889,
+        "success_std": 2.8327886186626596,
+        "per_seed": [
+          95.0,
+          96.66666666666667,
+          90.0
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 60
+      },
+      "heldout_env": {
+        "success_mean": 77.77777777777777,
+        "success_std": 4.157397096415489,
+        "per_seed": [
+          73.33333333333333,
+          83.33333333333333,
+          76.66666666666667
+        ],
+        "collision_mean": 1.1111111111111112,
+        "n_per_seed": 30
+      },
+      "hard_dynamics": {
+        "success_mean": 80.0,
+        "success_std": 6.123724356957945,
+        "per_seed": [
+          72.5,
+          87.5,
+          80.0
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 40
+      },
+      "params": 137477
+    },
+    "ttns_dr": {
+      "train_envs": {
+        "success_mean": 92.77777777777777,
+        "success_std": 3.142696805273547,
+        "per_seed": [
+          95.0,
+          95.0,
+          88.33333333333333
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 60
+      },
+      "heldout_env": {
+        "success_mean": 68.8888888888889,
+        "success_std": 1.57134840263677,
+        "per_seed": [
+          66.66666666666667,
+          70.0,
+          70.0
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 30
+      },
+      "hard_dynamics": {
+        "success_mean": 70.0,
+        "success_std": 7.359800721939872,
+        "per_seed": [
+          77.5,
+          72.5,
+          60.0
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 40
+      },
+      "params": 23301
+    }
+  },
+  "scope": "Closed loop in MuJoCo with rendered images (sim, not the physical world). The policy sees only a 64x64 overhead camera image, measured joints and a task one-hot; the privileged reference sees object/goal coordinates. Same evaluation episodes for both.",
+  "wall_s": 19363.5
+}

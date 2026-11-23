@@ -115,6 +115,65 @@ aplikasi (Model → *Pick-place end-to-end*).
 Cakupannya: semua dilakukan di simulasi. Posisi objek berasal dari ground truth
 yang diberi noise, bukan dari gambar kamera, dan tidak ada robot fisik.
 
+### 4b. Policy dari KAMERA, closed-loop (`src/sim/vision_policy.py`)
+
+Policy di atas masih "curang": ia diberi koordinat objek. Di sini policy hanya
+melihat **gambar kamera atas 64×64**, posisi sendi terukur, dan instruksi
+(one-hot warna objek + tujuan). Keluarannya potongan 10 langkah target sendi
+absolut, sama seperti policy data asli (`src/real`). Policy dijalankan lewat
+`Controller` yang sama dengan robot fisik (temporal ensembling, 10 Hz) di fisika
+MuJoCo, jadi kesalahan kecil bisa menumpuk. Evaluasinya memakai episode yang
+sama persis dengan §4.
+
+```bash
+python -m src.sim.vision_policy collect --episodes 800          # -> data/qivla_vision (img.npy memmap, ~1 GB)
+python -m src.sim.vision_policy train --seeds 3 --steps 10000 --heal-steps 2000   # ~5,4 jam CPU
+```
+
+Hasil 3 seed (`results/sim_vision.json`, laporan §6.11), tingkat sukses:
+
+| Model | Param | Lingkungan training | Pabrik (baru) | Servo di luar DR |
+|---|---|---|---|---|
+| expert (koordinat) | – | 100% | 77% | 90% |
+| policy koordinat dense + DR (§4) | 137k | 93,9% | 77,8% | 80,0% |
+| tanpa kamera | 152k | 0,0% | 0,0% | 0,0% |
+| CNN polos (task digabung di akhir) | 382k | 0,6% | 0,0% | 0,0% |
+| ACT-lite Transformer | 522k | 1,1% | 1,1% | 0,8% |
+| **CNN + FiLM** | 391k | **60,6 ± 0,8%** | **35,6 ± 5,7%** | **52,5 ± 0,0%** |
+| kontrol healing (FiLM + latihan tambahan) | 391k | 53,3 ± 2,7% | 37,8 ± 11,0% | 53,3 ± 2,4% |
+| FiLM + TTNS χ16 + healing | 185k (2,1×) | 53,9 ± 0,8% | 27,8 ± 6,8% | 46,7 ± 2,4% |
+| FiLM + TTNS tanpa healing | 185k | 0,0% | 0,0% | 0,8% |
+| FiLM + INT8 | 391k (844 KB) | 60,6 ± 2,1% | 32,2 ± 8,3% | 55,8 ± 3,1% |
+
+Temuan:
+
+* **Cara memasukkan instruksi lebih menentukan daripada arsitektur.** Model yang
+  menggabungkan instruksi setelah encoder gambar (CNN polos, ACT, tanpa kamera)
+  hampir tidak pernah berhasil, walau val loss-nya hanya sedikit lebih tinggi.
+  Diagnosis rollout: lengan tidak pernah mendekati objek yang diminta. FiLM
+  (instruksi memodulasi setiap layer konvolusi) + loss bantu posisi objek/tujuan
+  (hanya saat training) yang membuatnya bekerja.
+* **Augmentasi fotometrik** (kontras, kecerahan, gain warna) diperlukan untuk
+  lingkungan baru: tanpa itu pabrik 0%, dengan itu sekitar 35–43%.
+* **Kompresi:** bandingkan TTNS dengan kontrol healing, bukan dengan FiLM. TTNS
+  setara di lingkungan training (53,9 vs 53,3%), tapi turun di pabrik (27,8 vs
+  37,8%; std besar, n=30 per seed). INT8 tidak mengubah hasil. Tanpa healing,
+  TTNS gagal total, sama seperti di semua eksperimen lain.
+* **Masih ada selisih sekitar 30–40 poin** dari policy koordinat. Itu harga
+  mengganti koordinat objek dengan gambar 64×64.
+
+Riwayat iterasi (1 seed, versi kode lebih lama; disimpan di
+`results/sim_vision_pilot*.json`): CNN polos 2/0/0% → CNN + FiLM + loss bantu
+42/0/40% → + augmentasi fotometrik dan 10k langkah 58/43/52%.
+
+Cakupan: closed-loop di simulasi dengan gambar render, bukan dunia fisik.
+
+Catatan teknis:
+* Gambar disimpan sebagai `img.npy` memmap karena RAM PC dev terbatas.
+* Checkpoint menyimpan kelas `FiLMPolicy` lewat pickle. Blok `__main__`
+  mengimpor ulang `main` dari `src.sim.vision_policy`, supaya checkpoint tidak
+  merujuk `__main__.FiLMPolicy` dan bisa dimuat dari skrip lain.
+
 ## 5. Mode koneksi aplikasi
 
 | Mode | Perintah |

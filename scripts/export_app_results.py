@@ -23,6 +23,10 @@ def main() -> None:
     if pp and "summary" in pp:
         out["pickplace"] = {"summary": pp["summary"], "expert": pp["expert_reference"], "dataset": pp["dataset"],
                             "config": pp["config"], "scope": pp["scope"]}
+    sv = load("sim_vision.json")
+    if sv and "summary" in sv:
+        out["vision"] = {"summary": sv["summary"], "privileged": sv["privileged_reference"], "dataset": sv["dataset"],
+                         "config": sv["config"], "scope": sv["scope"]}
     nav = load("sim_nav.json")
     if nav and "summary" in nav:
         out["nav"] = {"summary": nav["summary"], "expert": nav["expert_reference"], "dataset": nav["dataset"],

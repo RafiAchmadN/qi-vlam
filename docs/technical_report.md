@@ -272,6 +272,28 @@ TurtleBot3-sized differential-drive rover in MuJoCo (wheel friction/slip, motor 
 
 Scope: Simulation only (MuJoCo physics: friction, slip, motor lag, latency, lidar/pose noise). Localization is ground truth + noise (no SLAM). heldout_map and hard_dynamics are sim-to-sim transfer tests; no physical robot was used.
 
+## 6.11 Camera-Based Closed-Loop Pick-and-Place (Vision Policies Driving the Simulated Arm)
+
+The real-robot results below are open-loop. Here the same vision policy family (camera + joints + task -> 10-step chunk of absolute joint targets) drives the MuJoCo arm through the same `Controller` used for a physical arm (temporal ensembling, 10 Hz). The policy sees only a 64x64 overhead image, measured joints and a task one-hot (target colour + goal); no object or goal coordinates. Trained on 776 expert episodes (75,969 frames), 3 seeds, evaluated on the same episodes as §6.8. Success rate (± std over seeds):
+
+| Model | Params | Storage (KB) | Training envs (DR) | Held-out env (factory) | Out-of-range dynamics | CPU ms |
+|---|---|---|---|---|---|---|
+| scripted expert (privileged) | – | – | 100% | 77% | 90% | – |
+| feature policy dense_dr (privileged coordinates) | 137,477 | – | 93.9% | 77.8% | 80.0% | – |
+| feature policy ttns_dr (privileged coordinates) | 23,301 | – | 92.8% | 68.9% | 70.0% | – |
+| state_mlp | 151,868 | 593 | 0.0 ± 0.0% | 0.0 ± 0.0% | 0.0 ± 0.0% | 0.85 |
+| cnn_mlp | 381,884 | 1492 | 0.6 ± 0.8% | 0.0 ± 0.0% | 0.0 ± 0.0% | 3.81 |
+| act_tf | 521,660 | 2038 | 1.1 ± 0.8% | 1.1 ± 1.6% | 0.8 ± 1.2% | 5.53 |
+| cnn_film | 390,912 | 1527 | 60.6 ± 0.8% | 35.6 ± 5.7% | 52.5 ± 0.0% | 4.59 |
+| healing_ctrl | 390,912 | 1527 | 53.3 ± 2.7% | 37.8 ± 11.0% | 53.3 ± 2.4% | 4.58 |
+| cnn_ttns | 184,608 | 721 | 53.9 ± 0.8% | 27.8 ± 6.8% | 46.7 ± 2.4% | 4.59 |
+| cnn_ttns_noheal | 184,608 | 721 | 0.0 ± 0.0% | 0.0 ± 0.0% | 0.8 ± 1.2% | 4.54 |
+| cnn_int8 | 390,912 | 844 | 60.6 ± 2.1% | 32.2 ± 8.3% | 55.8 ± 3.1% | 5.20 |
+
+Reading: conditioning matters more than architecture. Policies that append the task one-hot after the image encoder (`state_mlp`, `cnn_mlp`, `act_tf`) have only moderately higher validation loss (0.18-0.27 vs 0.13-0.16) but almost never complete the task closed-loop: in diagnostic rollouts the arm never got close to the instructed object. FiLM-conditioning every conv layer on the task (`cnn_film`, plus an auxiliary object/goal-position loss and photometric augmentation used only in training) is what makes the camera policy work. Compression: compare `cnn_ttns` with `healing_ctrl` (same extra training without compression), not with `cnn_film`; INT8 keeps the dense policy's success at about half the storage; TTNS without healing fails completely. A gap of roughly 30-40 points to the privileged coordinate policy remains, which is the cost of replacing object coordinates with a 64x64 image.
+
+Scope: Closed loop in MuJoCo with rendered images (sim, not the physical world). The policy sees only a 64x64 overhead camera image, measured joints and a task one-hot; the privileged reference sees object/goal coordinates. Same evaluation episodes for both.
+
 ## 6.10 Policies Trained on REAL Robot Data (SO-100/SO-101)
 
 Teleoperated demonstrations recorded on physical arms (LeRobot hub): `svla_so101_pickplace` (so101, 50 episodes, 3,995 frames @10 Hz, "pink lego brick into the transparent box"); `svla_so100_pickplace` (so100, 50 episodes, 6,559 frames @10 Hz, "Pick up the cube and place it in the box."); `svla_so100_stacking` (so100, 56 episodes, 7,667 frames @10 Hz, "Put the red cube on top of the blue cube."); `svla_so100_sorting` (so100, 52 episodes, 11,918 frames @10 Hz, "Put the red cube in the right box and the blue cube in the left box."). Camera 64x64 + joints -> 10-step action chunk; split per episode; 3 seeds. Open-loop metrics on held-out real episodes (motion nMSE: 1.0 = predicting no motion):

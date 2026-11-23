@@ -1,0 +1,206 @@
+{
+  "task": "camera-based closed-loop pick-place (MuJoCo)",
+  "dataset": {
+    "generator": "src/sim/vision_policy.py",
+    "envs": [
+      "lab_table",
+      "kitchen_counter",
+      "warehouse_shelf",
+      "classroom_desk"
+    ],
+    "randomized": true,
+    "dart": 0.1,
+    "attempted": 800,
+    "episodes": 776,
+    "frames": 75969,
+    "fps": 10,
+    "camera": "top",
+    "image": "64x64 RGB",
+    "expert_success_rate": 0.97,
+    "action": "absolute joint targets (clean expert labels), gripper 1=open 0=closed",
+    "task_vector": "one-hot object ['blue', 'cyan', 'green', 'orange', 'red'] + one-hot goal cube ['blue', 'cyan', 'green', 'orange', 'red'] | pad ['purple', 'yellow']",
+    "wall_s": 201.4
+  },
+  "config": {
+    "seeds": 1,
+    "steps": 6000,
+    "heal_steps": 1200,
+    "chi": 16,
+    "chunk_k": 10,
+    "policy_hz": 10,
+    "image": "64x64 RGB 'top' camera",
+    "controller": "src/real/deploy.py Controller (temporal ensembling)",
+    "eval": {
+      "train_envs": 60,
+      "heldout_env": 30,
+      "hard_dynamics": 40,
+      "seed0": 50000
+    }
+  },
+  "summary": {
+    "cnn_mlp": {
+      "params": 381884,
+      "storage_kb": 1491.734375,
+      "val_loss": {
+        "mean": 0.2173792313011679,
+        "std": 0.0
+      },
+      "latency_ms": {
+        "mean": 3.7522262260303703,
+        "std": 0.0
+      },
+      "train_s": {
+        "mean": 699.7,
+        "std": 0.0
+      },
+      "train_envs": {
+        "success_mean": 1.6666666666666667,
+        "success_std": 0.0,
+        "per_seed": [
+          1.6666666666666667
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 60
+      },
+      "heldout_env": {
+        "success_mean": 0.0,
+        "success_std": 0.0,
+        "per_seed": [
+          0.0
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 30
+      },
+      "hard_dynamics": {
+        "success_mean": 0.0,
+        "success_std": 0.0,
+        "per_seed": [
+          0.0
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 40
+      }
+    }
+  },
+  "runs": {
+    "cnn_mlp": [
+      {
+        "seed": 0,
+        "train_s": 699.7,
+        "params": 381884,
+        "storage_kb": 1491.734375,
+        "val_loss": 0.2173792313011679,
+        "latency_ms_bench": 2.496434000786394,
+        "train_envs": {
+          "success_pct": 1.6666666666666667,
+          "collision_pct": 0.0,
+          "mean_t_success": 12.7,
+          "n": 60
+        },
+        "heldout_env": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 30
+        },
+        "hard_dynamics": {
+          "success_pct": 0.0,
+          "collision_pct": 0.0,
+          "mean_t_success": 0.0,
+          "n": 40
+        },
+        "latency_ms": 3.7522262260303703
+      }
+    ]
+  },
+  "privileged_reference": {
+    "expert": {
+      "train_envs": {
+        "success_pct": 100.0,
+        "n": 60
+      },
+      "heldout_env": {
+        "success_pct": 76.66666666666667,
+        "n": 30
+      },
+      "hard_dynamics": {
+        "success_pct": 90.0,
+        "n": 40
+      }
+    },
+    "dense_dr": {
+      "train_envs": {
+        "success_mean": 93.8888888888889,
+        "success_std": 2.8327886186626596,
+        "per_seed": [
+          95.0,
+          96.66666666666667,
+          90.0
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 60
+      },
+      "heldout_env": {
+        "success_mean": 77.77777777777777,
+        "success_std": 4.157397096415489,
+        "per_seed": [
+          73.33333333333333,
+          83.33333333333333,
+          76.66666666666667
+        ],
+        "collision_mean": 1.1111111111111112,
+        "n_per_seed": 30
+      },
+      "hard_dynamics": {
+        "success_mean": 80.0,
+        "success_std": 6.123724356957945,
+        "per_seed": [
+          72.5,
+          87.5,
+          80.0
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 40
+      },
+      "params": 137477
+    },
+    "ttns_dr": {
+      "train_envs": {
+        "success_mean": 92.77777777777777,
+        "success_std": 3.142696805273547,
+        "per_seed": [
+          95.0,
+          95.0,
+          88.33333333333333
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 60
+      },
+      "heldout_env": {
+        "success_mean": 68.8888888888889,
+        "success_std": 1.57134840263677,
+        "per_seed": [
+          66.66666666666667,
+          70.0,
+          70.0
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 30
+      },
+      "hard_dynamics": {
+        "success_mean": 70.0,
+        "success_std": 7.359800721939872,
+        "per_seed": [
+          77.5,
+          72.5,
+          60.0
+        ],
+        "collision_mean": 0.0,
+        "n_per_seed": 40
+      },
+      "params": 23301
+    }
+  },
+  "scope": "Closed loop in MuJoCo with rendered images (sim, not the physical world). The policy sees only a 64x64 overhead camera image, measured joints and a task one-hot; the privileged reference sees object/goal coordinates. Same evaluation episodes for both.",
+  "wall_s": 787.1
+}
