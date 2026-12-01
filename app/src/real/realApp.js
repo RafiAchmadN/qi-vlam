@@ -25,7 +25,7 @@ function decodePng(b64, size) {
 export class RealApp {
   constructor({ log }) {
     Object.assign(this, { log, index: null, models: {}, modelKey: null, ep: null, frames: [], t: 0, playing: false,
-      chunks: [], pred: [], lat: [], status: "idle" });
+      chunks: [], pred: [], lat: [], status: "idle", cache: [] });
   }
   async init() {
     const r = await fetch("./real/index.json");
@@ -42,6 +42,7 @@ export class RealApp {
     const r = await fetch(`./real/${file}`);
     this.ep = await r.json();
     this.frames = await Promise.all(this.ep.frames.map((b) => decodePng(b, this.model.size)));
+    this.cache = []; // per-frame model output for this episode + model (makes seeking cheap)
     this.reset();
     this.log("info", `episode nyata: ${this.ep.robot.toUpperCase()} · "${this.ep.task}" · ${this.frames.length} frame @ ${this.ep.fps} Hz`);
   }
@@ -50,8 +51,13 @@ export class RealApp {
   /** One control step on frame t: model -> temporally-ensembled action. */
   step() {
     if (!this.ep || this.t >= this.frames.length) { this.playing = false; this.status = "done"; return null; }
-    const m = this.model, t0 = performance.now();
-    const { chunk } = m.act(this.frames[this.t].rgba, this.ep.state[this.t], this.ep.dataset);
+    const m = this.model;
+    if (!this.cache[this.t]) {
+      const t0 = performance.now();
+      const { chunk } = m.act(this.frames[this.t].rgba, this.ep.state[this.t], this.ep.dataset);
+      this.cache[this.t] = { chunk, ms: performance.now() - t0 };
+    }
+    const { chunk, ms } = this.cache[this.t];
     this.chunks = [...this.chunks, chunk].slice(-m.k);
     // ACT temporal ensembling: prediction for "now" from each past chunk, oldest weighted most
     let wsum = 0; const a = new Array(6).fill(0);
@@ -62,11 +68,26 @@ export class RealApp {
       for (let i = 0; i < 6; i++) a[i] += w * c[off][i];
     });
     const act = a.map((v) => v / wsum);
-    this.lat.push(performance.now() - t0);
+    this.lat.push(ms);
     this.pred.push(act);
     this.t++;
     this.status = this.t >= this.frames.length ? "done" : "running";
     return act;
+  }
+  /** Jump to frame t (0..frames). Replays the causal ensemble from the start
+   *  (cached model outputs), so the result equals playing up to t. */
+  seek(t) {
+    if (!this.ep) return;
+    t = Math.max(0, Math.min(this.frames.length, Math.round(t)));
+    if (t < this.t) { const playing = this.playing; this.reset(); this.playing = playing; }
+    while (this.t < t) this.step();
+    if (this.t < this.frames.length) this.status = this.t ? "running" : "idle";
+  }
+  /** Frame index under an x coordinate of chart()'s viewBox (for click-to-seek). */
+  frameAt(x) {
+    if (!this.ep) return 0;
+    const pw = 560 / 2, ox = x >= pw ? pw : 0, T = this.ep.action.length;
+    return Math.max(0, Math.min(T, Math.round(((x - ox - 6) / (pw - 12)) * (T - 1)) + 1));
   }
   metrics() {
     const n = this.pred.length;

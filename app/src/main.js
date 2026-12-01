@@ -13,6 +13,10 @@ import { RoverApp } from "./rover/roverApp.js";
 import { RoverScene, drawScan } from "./rover/roverScene.js";
 import { renderResearch } from "./ui/research.js";
 import { RealApp } from "./real/realApp.js";
+import { initTheme, applyTheme, nextTheme, currentTheme, THEME_LABEL } from "./ui/theme.js";
+import { toast, Sparkline } from "./ui/interact.js";
+
+initTheme();
 
 const $ = (id) => document.getElementById(id);
 const DT = 0.05; // 20 Hz control, same as training
@@ -30,13 +34,39 @@ const app = {
 
 // ---------------------------------------------------------------- log
 const logLines = [];
-function log(kind, msg) {
-  const t = new Date().toLocaleTimeString();
-  logLines.push(`[${t}] ${kind.padEnd(7)} ${msg}`);
-  if (logLines.length > 300) logLines.shift();
-  $("log").textContent = logLines.slice().reverse().join("\n");
-  if (kind === "step" || kind === "error" || kind === "info") $("planView").textContent = msg;
+let logFilter = "", logUnseen = 0;
+const lastToast = {};
+function renderLog() {
+  const pre = $("log"); pre.replaceChildren();
+  for (const l of logLines.slice().reverse()) {
+    if (logFilter && l.kind !== logFilter) continue;
+    const sp = document.createElement("span"); sp.className = `k-${l.kind}`;
+    sp.textContent = `[${l.t}] ${l.kind.padEnd(7)} ${l.msg}\n`; pre.append(sp);
+  }
 }
+function setLogBadge() {
+  const tab = document.querySelector('.tabs button[data-tab="log"]');
+  let b = tab.querySelector(".badge");
+  if (!logUnseen) { b?.remove(); return; }
+  if (!b) { b = document.createElement("span"); b.className = "badge"; tab.append(b); }
+  b.textContent = logUnseen > 99 ? "99+" : logUnseen;
+}
+function log(kind, msg) {
+  logLines.push({ t: new Date().toLocaleTimeString(), kind, msg });
+  if (logLines.length > 300) logLines.shift();
+  if (!$("tab-log").classList.contains("hidden")) renderLog();
+  else if (kind === "safety" || kind === "error") { logUnseen++; setLogBadge(); }
+  if (kind === "step" || kind === "error" || kind === "info") $("planView").textContent = msg;
+  // safety/error also as a toast, throttled so a burst of shield events is one notice
+  if ((kind === "safety" || kind === "error") && performance.now() - (lastToast[kind] || -1e9) > 2500) {
+    lastToast[kind] = performance.now(); toast(msg, kind);
+  }
+}
+document.querySelectorAll("#logFilter button").forEach((b) => b.addEventListener("click", () => {
+  logFilter = b.dataset.k;
+  document.querySelectorAll("#logFilter button").forEach((x) => x.classList.toggle("on", x === b));
+  renderLog();
+}));
 
 // ---------------------------------------------------------------- scene
 const scene = new RobotScene($("view"));
@@ -196,7 +226,7 @@ function controlInput() {
 
 async function controlTick() {
   if (app.robot === "real") {
-    if (real.playing && ++controlTick.realDiv % 2 === 0) realStep();  // 10 Hz = dataset rate
+    if (real.playing && ++controlTick.realDiv % realDivN === 0) realStep();  // divisor 2 = 10 Hz = dataset rate
     return;
   }
   if (app.robot === "rover") {
@@ -206,6 +236,7 @@ async function controlTick() {
     const d = rover.distToGoal();
     $("hudErr").textContent = d === null ? "–" : d.toFixed(2);
     $("hudLat").textContent = rover.lat.toFixed(2);
+    spark.V.push(out.v); if (d !== null) spark.Err.push(d); spark.Lat.push(rover.lat);
     return;
   }
   if (busy) return; busy = true;
@@ -248,6 +279,9 @@ async function controlTick() {
       $("hudV").textContent = V === null ? "–" : (V * 1e4).toFixed(2);
       $("hudErr").textContent = app.target ? (1000 * dist(fk(qIn), app.target)).toFixed(1) : "–";
       $("hudLat").textContent = lastLatency.toFixed(2);
+      if (V !== null) spark.V.push(V * 1e4);
+      if (app.target) spark.Err.push(1000 * dist(fk(qIn), app.target));
+      spark.Lat.push(lastLatency);
     }
     if (!shield.estop) {
       app.q[5] += Math.sign(gripperCmd - app.q[5]) * Math.min(Math.abs(gripperCmd - app.q[5]), 2.0 * DT);
@@ -320,8 +354,13 @@ function animate() {
 
 // ---------------------------------------------------------------- UI wiring
 document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
-  document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
-  document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("hidden", p.id !== `tab-${b.dataset.tab}`));
+  document.querySelectorAll(".tabs button").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", String(x === b)); });
+  document.querySelectorAll(".panel").forEach((p) => {
+    const show = p.id === `tab-${b.dataset.tab}`;
+    if (show && p.classList.contains("hidden")) { p.classList.remove("enter"); void p.offsetWidth; p.classList.add("enter"); }
+    p.classList.toggle("hidden", !show);
+  });
+  if (b.dataset.tab === "log") { logUnseen = 0; setLogBadge(); renderLog(); }
   if (b.dataset.tab === "research" && !renderResearch.done) { renderResearch.done = true; renderResearch($("research")); }
 }));
 
@@ -374,7 +413,20 @@ function runInstruction(text) {
   log("info", `rencana: ${g.plan.map((s) => s.skill + (s.object ? `(${s.object})` : "") + (s.target ? `→${s.target}` : "")).join(" · ")}`);
   agent.start(g.plan);
 }
-$("cmdForm").addEventListener("submit", (e) => { e.preventDefault(); runInstruction($("cmdText").value); });
+const cmdHistory = []; let histPos = 0;
+$("cmdForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const t = $("cmdText").value.trim();
+  if (t && cmdHistory[cmdHistory.length - 1] !== t) cmdHistory.push(t);
+  histPos = cmdHistory.length;
+  runInstruction(t);
+});
+$("cmdText").addEventListener("keydown", (e) => {
+  if ((e.key !== "ArrowUp" && e.key !== "ArrowDown") || !cmdHistory.length) return;
+  e.preventDefault();
+  histPos = Math.max(0, Math.min(cmdHistory.length, histPos + (e.key === "ArrowUp" ? -1 : 1)));
+  $("cmdText").value = cmdHistory[histPos] ?? "";
+});
 $("btnReset").onclick = () => { if (app.robot === "rover") { rover.reset(); roverScene.setUnknown(rover.unknown); return; } agent.stop(); runner?.stop(); randomScene(); };
 $("btnHome").onclick = () => runInstruction("home");
 $("speed").oninput = (e) => { app.speed = parseFloat(e.target.value); };
@@ -412,6 +464,9 @@ setInterval(() => JOINT_NAMES.forEach((_, i) => {
 
 // tap on table (desktop: click) -> reach that point
 $("view").addEventListener("dblclick", () => { const p = fk(app.q); manualGoal = [p[0], p[1], 0.12]; });
+const hideHint = () => $("viewHint").classList.add("gone");
+$("view").addEventListener("pointerdown", hideHint, { once: true });
+setTimeout(hideHint, 9000);
 
 function setMode(m) {
   app.mode = m;
@@ -489,6 +544,8 @@ function setRobot(kind) {
   document.querySelectorAll(".arm-rover").forEach((e) => e.classList.toggle("hidden", isReal));
   $("realStage").classList.toggle("hidden", !isReal);
   $("chips").classList.toggle("hidden", isReal);
+  Object.values(spark).forEach((s) => s.clear());
+  if (isReal) hideHint();
   if (isReal) { initReal(); real.playing = false; $("hudVLabel").textContent = "MAE sendi (unit data)"; $("hudErrLabel").textContent = "gripper cocok"; $("camLabel").textContent = "frame kamera nyata 64×64"; return; }
   scene.controls.enabled = !isRover; roverScene.controls.enabled = isRover;
   $("hudVLabel").textContent = isRover ? "v (m/s) / ω (rad/s)" : "Lyapunov V";
@@ -536,6 +593,9 @@ function drawReal() {
   $("hudLat").textContent = m ? m.latP50.toFixed(1) : "–";
   $("realStats").textContent = m ? `${m.n} langkah · MAE sendi ${m.mae.toFixed(2)} (unit dataset) · gripper cocok ${(100 * m.grip).toFixed(0)}% · inferensi median ${m.latP50.toFixed(1)} ms di perangkat ini · model ${real.model.params.toLocaleString()} parameter` : "tekan Putar: model menghitung aksi dari setiap frame nyata";
   $("realChart").replaceChildren(real.chart());
+  $("realScrub").max = real.frames.length; $("realScrub").value = real.t;
+  $("realScrubLbl").textContent = `${real.t} / ${real.frames.length}`;
+  spark.Lat.v = real.lat.slice(-90);
 }
 function realStep() { real.step(); drawReal(); if (real.status === "done") { real.playing = false; $("realPlay").textContent = "Putar"; log("info", `replay selesai: ${$("realStats").textContent}`); } }
 $("realPlay").onclick = () => { if (real.status === "done") real.reset(); real.playing = !real.playing; $("realPlay").textContent = real.playing ? "Jeda" : "Putar"; };
@@ -548,6 +608,15 @@ $("realModelSel").onchange = async (e) => {
   log("info", `model data nyata: ${real.modelKey} (${real.model.params.toLocaleString()} parameter)`);
 };
 controlTick.realDiv = 0;
+let realDivN = 2;
+$("realSpeed").onchange = (e) => { realDivN = parseInt(e.target.value, 10); };
+function realSeek(t) { real.seek(t); $("realPlay").textContent = real.playing ? "Jeda" : "Putar"; drawReal(); }
+$("realScrub").addEventListener("input", (e) => realSeek(parseInt(e.target.value, 10)));
+$("realChart").addEventListener("click", (e) => {
+  const svg = e.currentTarget.querySelector("svg"); if (!svg || !real.ep) return;
+  const r = svg.getBoundingClientRect();
+  realSeek(real.frameAt(((e.clientX - r.left) / r.width) * 560));
+});
 $("mapSel").onchange = (e) => setMap(e.target.value);
 $("unkSel").onchange = (e) => { rover.unknownCount = parseInt(e.target.value, 10); rover.reset(); roverScene.setUnknown(rover.unknown); };
 $("btnMapReset").onclick = () => { rover.reset(); roverScene.setUnknown(rover.unknown); };
@@ -588,6 +657,35 @@ $("recUpload").onclick = async () => {
     log("info", `demo terkirim ke bridge: ${j.saved} (${j.episodes} episode, ${j.frames} frame)`);
   } catch (e) { log("error", `kirim demo gagal: ${e.message}`); }
 };
+
+// ---------------------------------------------------------------- HUD sparklines
+// (HUD sits over the always-dark 3-D view, so the colors are fixed, not themed)
+const spark = { V: new Sparkline($("sparkV")), Err: new Sparkline($("sparkErr")), Lat: new Sparkline($("sparkLat")) };
+const SPARK_COLOR = { V: "#2dd4bf", Err: "#fbbf24", Lat: "#60a5fa" };
+setInterval(() => { for (const [k, s] of Object.entries(spark)) s.draw(SPARK_COLOR[k]); }, 200);
+
+// ---------------------------------------------------------------- keyboard
+const typing = (el) => el && ((el.tagName === "INPUT" && !["checkbox", "range", "radio"].includes(el.type)) || el.tagName === "TEXTAREA" || el.tagName === "SELECT");
+const TAB_KEYS = ["cmd", "manual", "env", "conn", "model", "research", "log"];
+$("btnKeys").onclick = () => $("keysDlg").showModal();
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "Escape") {
+    if ($("keysDlg").open) return; // the dialog closes itself
+    if (!shield.estop) $("estop").click();   // Esc only ever ENGAGES the e-stop, never releases it
+    if (typing(document.activeElement)) document.activeElement.blur();
+    return;
+  }
+  if (typing(document.activeElement) || $("keysDlg").open) return;
+  if (e.key === "/") { e.preventDefault(); document.querySelector('.tabs button[data-tab="cmd"]').click(); if (app.robot !== "real") $("cmdText").focus(); }
+  else if (e.key === "?") $("keysDlg").showModal();
+  else if (e.key === "t" || e.key === "T") { const t = nextTheme(currentTheme()); applyTheme(t); toast(`Tema: ${THEME_LABEL[t]}`, "info", 1400); }
+  else if (/^[1-7]$/.test(e.key)) document.querySelector(`.tabs button[data-tab="${TAB_KEYS[+e.key - 1]}"]`).click();
+  else if (app.robot === "real" && e.key === " ") { e.preventDefault(); $("realPlay").click(); }
+  else if (app.robot === "real" && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+    e.preventDefault(); real.playing = false; realSeek(real.t + (e.key === "ArrowRight" ? 1 : -1));
+  }
+});
 
 async function init() {
   try {

@@ -23,7 +23,7 @@
 
 	# Allowlist of what the build actually contains; everything else is 404
 	# (no SPA fallback, no directory listings, no dotfiles).
-	@allowed path / /index.html /assets/* /envs/* /maps/* /models/* /real/* /results/*
+	@allowed path / /index.html /theme-boot.js /assets/* /envs/* /maps/* /models/* /real/* /results/*
 	handle @allowed {
 		file_server
 	}

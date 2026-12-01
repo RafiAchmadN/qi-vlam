@@ -233,3 +233,29 @@ test("real-data vision policy: JS CNN runtime matches PyTorch on a raw real fram
   const idx = JSON.parse(readFileSync(new URL("../public/real/index.json", import.meta.url)));
   assert.ok(idx.episodes.length >= 1);
 });
+
+test("UI themes: stored choice wins, else OS preference; boot script agrees with theme.js", async () => {
+  const { resolveTheme, nextTheme, THEMES, THEME_COLOR } = await import("../src/ui/theme.js");
+  assert.deepEqual(THEMES, ["dark", "light", "warm"]);
+  assert.equal(resolveTheme("warm", false), "warm");
+  assert.equal(resolveTheme("bogus", true), "light");
+  assert.equal(resolveTheme(null, false), "dark");
+  assert.equal(nextTheme("dark"), "light"); assert.equal(nextTheme("warm"), "dark");
+  THEMES.forEach((t) => assert.match(THEME_COLOR[t], /^#[0-9a-f]{6}$/));
+  const boot = readFileSync(new URL("../public/theme-boot.js", import.meta.url), "utf8");
+  THEMES.forEach((t) => assert.ok(boot.includes(`"${t}"`), `boot script knows ${t}`));
+  assert.ok(boot.includes("qivla.theme") && boot.includes("prefers-color-scheme: light"));
+  const css = readFileSync(new URL("../src/style.css", import.meta.url), "utf8");
+  THEMES.forEach((t) => assert.ok(css.includes(`[data-theme="${t}"]`), `css defines ${t}`));
+});
+
+test("sortable research tables: numeric parse and stable sort", async () => {
+  const { parseCell, sortRows } = await import("../src/ui/interact.js");
+  assert.equal(parseCell("60.6%"), 60.6); assert.equal(parseCell("2.1×"), 2.1); assert.equal(parseCell("0.249"), 0.249);
+  assert.equal(parseCell("1.245"), 1.245); assert.ok(Number.isNaN(parseCell("–"))); assert.ok(Number.isNaN(parseCell("cnn_mlp")));
+  assert.equal(parseCell("100% · 0% tabrak"), 100);
+  const rows = [["a", "35076"], ["b", "–"], ["c", "11012"], ["d", "184608"]];
+  assert.deepEqual(sortRows(rows, 1, 1).map((r) => r[0]), ["c", "a", "d", "b"]);
+  assert.deepEqual(sortRows(rows, 1, -1).map((r) => r[0]), ["d", "a", "c", "b"]);   // non-numeric stays last
+  assert.deepEqual(sortRows(rows, 0, -1).map((r) => r[0]), ["d", "c", "b", "a"]);
+});

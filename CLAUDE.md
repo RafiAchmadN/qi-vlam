@@ -37,6 +37,10 @@ concise, no filler.
   policy after changing either (tests check parity).
 - Vision render target must stay sRGB (`texture.colorSpace = SRGBColorSpace`)
   and the table low-saturation, or HSV detection breaks (found the hard way).
+- UI themes (dark/light/warm, `app/src/ui/theme.js` + `app/public/theme-boot.js`,
+  `<html data-theme>`) style only the UI chrome via CSS tokens. Never theme the 3-D
+  scene/HUD colors: the scene background/table come from env JSON and the vision
+  render reads them. `theme-boot.js` must stay in the Caddy path allowlist.
 
 ## Verified state — simulation / environments / ROS layer (added Nov 2026)
 
